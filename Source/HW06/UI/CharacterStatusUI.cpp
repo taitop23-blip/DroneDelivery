@@ -1,6 +1,7 @@
 #include "CharacterStatusUI.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
+#include "DeliveryGameState.h"
 #include "DeliveryPlayerState.h"
 #include "DronePawn.h"
 #include "DroneStatComponent.h"
@@ -61,6 +62,42 @@ void UCharacterStatusUI::RefreshStatus()
         {
             const int32 SpeedLevel = PS ? PS->GetUpgradeLevel(EShopUpgradeType::Speed) : 0;
             SpeedStateText->SetText(FText::Format(FText::FromString(TEXT("드론 상태 : 속도 업그레이드 Lv.{0}")), FText::AsNumber(SpeedLevel)));
+        }
+    }
+
+    if (ScoreText)
+    {
+        const int32 ScoreValue = PS ? PS->GetLifetimeEarnings() : 0;
+        ScoreText->SetText(FText::Format(FText::FromString(TEXT("점수 : {0}")), FText::AsNumber(ScoreValue)));
+    }
+
+    if (HPText)
+    {
+        // This project currently has no separate HP stat; expose battery as survivability.
+        const int32 HPValue = Stats ? FMath::RoundToInt(Stats->GetBatteryPercent() * 100.f) : 0;
+        HPText->SetText(FText::Format(FText::FromString(TEXT("체력 : {0}%")), FText::AsNumber(HPValue)));
+    }
+
+    const ADeliveryGameState* GS = GetWorld() ? GetWorld()->GetGameState<ADeliveryGameState>() : nullptr;
+    if (TimeText)
+    {
+        const int32 Remaining = GS ? FMath::CeilToInt(GS->RemainingWaveTime) : 0;
+        TimeText->SetText(FText::Format(FText::FromString(TEXT("시간 : {0}s")), FText::AsNumber(Remaining)));
+    }
+
+    if (LevelWaveText)
+    {
+        if (GS)
+        {
+            LevelWaveText->SetText(FText::Format(
+                FText::FromString(TEXT("레벨 {0}  |  웨이브 {1}/{2}")),
+                FText::AsNumber(GS->CurrentLevelIndex),
+                FText::AsNumber(GS->CurrentWaveIndex),
+                FText::AsNumber(GS->TotalWaveCountInLevel)));
+        }
+        else
+        {
+            LevelWaveText->SetText(FText::FromString(TEXT("레벨 1  |  웨이브 1/3")));
         }
     }
 }

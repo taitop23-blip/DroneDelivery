@@ -31,6 +31,18 @@ protected:
     UPROPERTY(meta = (BindWidgetOptional))
     UTextBlock* RewardToastText;
 
+    UPROPERTY(meta = (BindWidgetOptional))
+    UTextBlock* ScoreText;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    UTextBlock* TimeText;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    UTextBlock* HPText;
+
+    UPROPERTY(meta = (BindWidgetOptional))
+    UTextBlock* LevelWaveText;
+
     virtual void NativeConstruct() override;
     virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
